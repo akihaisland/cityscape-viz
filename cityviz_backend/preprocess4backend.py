@@ -105,6 +105,7 @@ def compute_cities_tsne_pos():
     normalized_tsne_results = tsne_results/max_val
     np.savetxt('./data/normalized_cities_tsne_pos.txt', normalized_tsne_results)
 
+compute_cities_tsne_pos()
 
 # compute_cities_tsne_pos()
 import colorsys
@@ -197,10 +198,37 @@ def gen_rand_list():
 
 # convert_color2hsl()
 
-new_arr = np.array([[1,2],[3,4]])
-new_arr2 = np.array([1,2])
-print(np.sum((new_arr.T * (new_arr2==1)).T, axis=0))
-# print(new_arr2.T*new_arr)
+# new_arr = np.array([[1,2],[3,4]])
+# new_arr2 = np.array([1,2])
+# print(np.sum((new_arr.T * (new_arr2==1)).T, axis=0))
+# # print(new_arr2.T*new_arr)
 
-print(new_arr2 == 2)
-print(np.sum(new_arr == 2))
+# print(new_arr2 == 2)
+# print(np.sum(new_arr == 2))
+
+# # umap降维
+# import umap
+# import numpy as np
+ 
+# # 示例数据，这里我们使用随机生成的数据来模拟高维数据
+# # 假设我们有一个形状为 (n_samples, n_features) 的数据集
+# X = np.random.rand(100, 50)  # 100个样本，每个样本50个特征
+ 
+# # 创建UMAP对象
+# reducer = umap.UMAP(n_components=2, random_state=42)  # n_components设置为2表示降维到2维
+ 
+# # 执行降维
+# X_reduced = reducer.fit_transform(X)
+ 
+# # X_reduced 现在是一个形状为 (n_samples, 2) 的数组，其中包含了降维后的数据
+# print(X_reduced.shape)
+
+
+def get_random_sample(vec_len=3000):
+    # 读取顺序 CSV 文件
+    with open('./data/rand_sel.csv', 'r') as csvfile:
+        reader = csv.reader(csvfile)
+        data = [int(row[0]) for row in reader]
+
+    return data[:vec_len]
+

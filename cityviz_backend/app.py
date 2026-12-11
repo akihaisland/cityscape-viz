@@ -3,12 +3,29 @@ from flask_cors import CORS
 import numpy as np
 import csv
 from sklearn.manifold import TSNE
+import umap
 import os
 
 app = Flask(__name__)
 CORS(app)
 
-data_apth = "./"
+CITY_LIST = ['Amsterdam', 'Athens', 'Atlanta', 'Auckland', 'Bangalore', 'Bangkok', 'Barcelona', 'Beijing', 'Berlin', 'Bogota', 'Boston', 'Brisbane', 'Brussels', 'Bucharest', 'Budapest', 'Buenos Aires', 'Chengdu', 'Chicago', 'Copenhagen', 'Dallas', 'Denver', 'Dubai', 'Dublin', 'Frankfurt', 'Geneva', 'Guangzhou', 'Hamburg', 'Hong Kong', 'Houston', 'Istanbul', 'Jakarta', 'Johannesburg', 'Kuala Lumpur', 'Lima', 'Lisbon', 'London', 'Los Angeles', 'Luxembourg', 'Madrid', 'Manila', 'Melbourne', 'Mexico City', 'Miami', 'Milan', 'Montreal', 'Moscow', 'Mumbai', 'Munich', 'Nairobi', 'New Delhi', 'New York', 'Oslo', 'Paris', 'Perth', 'Prague', 'Rome', 'San Francisco', 'Sao Paulo', 'Santiago', 'Sydney', 'Seoul', 'Shanghai', 'Shenzhen', 'Singapore', 'Stockholm', 'Taipei', 'Tel Aviv', 'Tianjin', 'Tokyo', 'Toronto', 'Vancouver', 'Vienna', 'Warsaw', 'Washington', 'Zurich', 'Abu Dhabi', 'Cape Town', 'Casablanca', 'Dar es Salaam', 'Doha']
+
+#文化圈分类
+Germanic_Europe = ['Hamburg', 'Berlin', 'Luxembourg', 'Amsterdam', 'Zurich', 'Frankfurt', 'Munich']
+Latin_America = ['Lima', 'Sao Paulo', 'Bogota', 'Santiago', 'Mexico City', 'Buenos Aires']
+# Latin_America = ['Lima', 'Bogota', 'Santiago', 'MexicoCity', 'BuenosAires']
+Confucian_Asia = ['Shenzhen', 'Shanghai', 'Guangzhou', 'Beijing', 'Tokyo', 'Hong Kong', 'Singapore', 'Taipei', 'Seoul', 'Chengdu']
+Anglo = ['Auckland', 'San Francisco', 'Dallas', 'Vancouver', 'Houston', 'New York', 'Melbourne', 'Montreal', 'Washington', 'Chicago', 'Dublin', 'Miami', 'Boston', 'Toronto', 'Los Angeles', 'London', 'Denver', 'Atlanta', 'Perth', 'Brisbane', 'Sydney']
+Sub_Sahara_Africa = ['Nairobi', 'Johannesburg', 'Cape Town', 'Dar es Salaam']
+Southern_Asia = ['Mumbai', 'Jakarta', 'Kuala Lumpur', 'Bangalore', 'Bangkok', 'Manila', 'New Delhi']
+Latin_Europe = ['Paris', 'Madrid', 'Geneva', 'Barcelona', 'Milan', 'Rome', 'Lisbon', 'Brussels']
+Eastern_Europe = ['Athens', 'Budapest', 'Bucharest', 'Moscow', 'Warsaw', 'Prague']
+Nordic_Europe = ['Oslo', 'Copenhagen', 'Stockholm']
+Arab = ['Istanbul', 'Dubai', 'Abu Dhabi', 'Doha', 'Casablanca']
+
+CULTURE_GROUP = [Germanic_Europe, Latin_America, Confucian_Asia, Anglo, Sub_Sahara_Africa, Southern_Asia, Latin_Europe, Eastern_Europe, Nordic_Europe, Arab]
+CULTURE_GROUP_LABELS = ['Germanic_Europe', 'Latin_America', 'Confucian_Asia', 'Anglo', 'Sub_Sahara_Africa', 'Southern_Asia', 'Latin_Europe', 'Eastern_Europe', 'Nordic_Europe', 'Arab']
 
 @app.route('/')
 def index():
@@ -37,22 +54,39 @@ def get_random_sample(vec_len=3000):
 @app.route('/api/tsneVec')
 def req_tsne_res():
     vec_len = request.args.get("vec_len", 3000, int)
+    method_type = request.args.get("method", "umap", str)
 
     # 线程使用tsne进行计算
-    tsne_res_file = f'./data/embeds_tsne_res/{vec_len}.txt'
-    # test_a = os.listdir(f'./data/embeds_tsne_res/')
-    # test_b = os.getcwd()
-    # print("test_b: "+test_b)
-    # print(os.path)
+    # tsne_res_file = f'./data/embeds_tsne_res/{vec_len}.txt'
+    tsne_res_file = f'./data/embeds_{method_type}_res/{vec_len}.txt'
+
     if os.path.exists(tsne_res_file):
         tsne_res = np.genfromtxt(tsne_res_file).tolist()
     else:
         embeddings = np.genfromtxt("./data/test_embeds.txt")
-        perplexity = 20
-        tsne = TSNE(n_components=2, verbose=1, perplexity=perplexity, n_iter=300)
-        tsne_results = tsne.fit_transform(embeddings[get_random_sample(vec_len)])
-        tsne_res = tsne_results.tolist()
-        np.savetxt(tsne_res_file, tsne_res)
+        if method_type == "tsne":
+            perplexity = 20
+            tsne = TSNE(n_components=2, verbose=1, perplexity=perplexity, n_iter=300)
+            tsne_results = tsne.fit_transform(embeddings[get_random_sample(vec_len)])
+            tsne_res = tsne_results.tolist()
+            np.savetxt(tsne_res_file, tsne_results)
+        elif method_type == "umap":
+            # 使用UMAP进行降维
+            # n_neighbors = 15  # UMAP的邻居数参数
+            n_neighbors = 50  # UMAP的邻居数参数
+            # min_dist = 0.3  # UMAP的最小距离参数
+            min_dist = 0.6  # UMAP的最小距离参数
+            # min_dist = 1  # UMAP的最小距离参数
+            reducer = umap.UMAP(n_neighbors=n_neighbors, 
+                            min_dist=min_dist,
+                            n_components=2,
+                            random_state=42,
+                            spread=1)
+            umap_results = reducer.fit_transform(embeddings[get_random_sample(vec_len)])
+            tsne_res = umap_results.tolist()
+            np.savetxt(tsne_res_file, umap_results)
+        else:
+            raise NotImplementedError(f"Unsupported method type \"{method_type}\"!")
 
     # tsne_res = np.genfromtxt("./data/test_embeds_tsne.txt")[get_random_sample(vec_len), :].tolist()
     return jsonify(tsne_res)
@@ -76,42 +110,12 @@ def req_data_labels():
     # res = np.genfromtxt("./data/test_labels.txt", dtype=int)[get_random_sample(vec_len)].tolist()
     res = np.genfromtxt("./data/test_preds.txt", dtype=int, delimiter=",")[get_random_sample(vec_len), 1].tolist()
 
-    # labels对应的城市列表
-    complete_city_list = ['Amsterdam', 'Athens', 'Atlanta', 'Auckland', 'Bangalore',
-        'Bangkok', 'Barcelona', 'Beijing', 'Berlin', 'Bogota', 'Boston',
-        'Brisbane', 'Brussels', 'Bucharest', 'Budapest', 'Buenos Aires',
-        'Chengdu', 'Chicago', 'Copenhagen', 'Dallas', 'Denver', 'Dubai',
-        'Dublin', 'Frankfurt', 'Geneva', 'Guangzhou', 'Hamburg',
-        'Hong Kong', 'Houston', 'Istanbul', 'Jakarta', 'Johannesburg',
-        'Kuala Lumpur', 'Lima', 'Lisbon', 'London', 'Los Angeles',
-        'Luxembourg', 'Madrid', 'Manila', 'Melbourne', 'Mexico City',
-        'Miami', 'Milan', 'Montreal', 'Moscow', 'Mumbai', 'Munich',
-        'Nairobi', 'New Delhi', 'New York', 'Oslo', 'Paris', 'Perth',
-        'Prague', 'Rome', 'San Francisco', 'Sao Paulo', 'Santiago', 'Sydney',
-        'Seoul', 'Shanghai', 'Shenzhen', 'Singapore', 'Stockholm',
-        'Taipei', 'Tel Aviv', 'Tianjin', 'Tokyo', 'Toronto', 'Vancouver',
-        'Vienna', 'Warsaw', 'Washington', 'Zurich']
-    
-    #文化圈分类
-    Germanic_Europe = ['Hamburg', 'Berlin', 'Luxembourg', 'Amsterdam', 'Zurich', 'Frankfurt', 'Munich', 'Vienna']
-    Latin_America = ['Lima', 'Sao Paulo', 'Bogota', 'Santiago', 'Mexico City', 'Buenos Aires']
-    Confucian_Asia = ['Shenzhen', 'Shanghai', 'Guangzhou', 'Beijing', 'Tokyo', 'Hong Kong', 'Singapore', 'Taipei', 'Tianjin','Seoul', 'Chengdu']
-    Anglo = ['Auckland', 'Johannesburg', 'San Francisco', 'Dallas', 'Vancouver', 'Houston', 'New York', 'Melbourne', 'Montreal', 'Washington', 'Chicago', 'Dublin', 'Miami', 'Boston', 'Toronto', 'Los Angeles', 'London', 'Denver', 'Atlanta', 'Perth', 'Brisbane', 'Sydney']
-    Sub_Sahara_Africa = ['Nairobi']
-    Southern_Asia = ['Mumbai', 'Jakarta', 'Kuala Lumpur', 'Bangalore', 'Bangkok', 'Manila', 'New Delhi']
-    Latin_Europe = ['Paris', 'Madrid', 'Geneva', 'Barcelona', 'Milan', 'Rome', 'Lisbon', 'Brussels', 'Tel Aviv']
-    Eastern_Europe = ['Athens', 'Budapest', 'Bucharest', 'Moscow', 'Warsaw', 'Prague']
-    Nordic_Europe = ['Oslo', 'Copenhagen', 'Stockholm']
-    Arab = ['Istanbul', 'Dubai']
-
-    culture_group = [Germanic_Europe, Latin_America, Confucian_Asia, Anglo, Sub_Sahara_Africa, Southern_Asia, Latin_Europe, Eastern_Europe, Nordic_Europe, Arab]
-    culture_group_labels = ['Germanic Europe', 'Latin America', 'Confucian_Asia', 'Anglo', 'Sub Sahara Africa', 'Southern Asia', 'Latin Europe', 'Eastern Europe', 'Nordic Europe', 'Arab']
     culture_group_cities_idx = []
-    city_idx2culture_group = [-1]*len(complete_city_list)
-    for i in range(len(culture_group)):
+    city_idx2culture_group = [-1]*len(CITY_LIST)
+    for i in range(len(CULTURE_GROUP)):
         now_cultural_cities_idx = []
-        for j in range(len(culture_group[i])):
-            now_city_idx = complete_city_list.index(culture_group[i][j])
+        for j in range(len(CULTURE_GROUP[i])):
+            now_city_idx = CITY_LIST.index(CULTURE_GROUP[i][j])
             now_cultural_cities_idx.append(now_city_idx)
             city_idx2culture_group[now_city_idx] = i
         culture_group_cities_idx.append(now_cultural_cities_idx)
@@ -126,8 +130,8 @@ def req_data_labels():
         "idx2city": res, # 每个数据的城市编号
         "idx2culture_group": idx2culture_group, # 每个数据的文化圈编号
         "cities_in_culture_groups": culture_group_cities_idx, # 每个文化圈所含的城市编号
-        "cities_name": complete_city_list, # 每个城市编号代表的城市名称
-        "culture_groups_names": culture_group_labels, # 每个城市编号代表的文化圈名称
+        "cities_name": CITY_LIST, # 每个城市编号代表的城市名称
+        "culture_groups_names": CULTURE_GROUP_LABELS, # 每个城市编号代表的文化圈名称
     })
 
 
@@ -176,38 +180,20 @@ def req_data_colors():
             for color_d in ["h", "s", "l", "a"]:
                 color_dict[color_d] = float(color_dict[color_d])
     
-    complete_city_list = ['Amsterdam', 'Athens', 'Atlanta', 'Auckland', 'Bangalore',
-        'Bangkok', 'Barcelona', 'Beijing', 'Berlin', 'Bogota', 'Boston',
-        'Brisbane', 'Brussels', 'Bucharest', 'Budapest', 'Buenos Aires',
-        'Chengdu', 'Chicago', 'Copenhagen', 'Dallas', 'Denver', 'Dubai',
-        'Dublin', 'Frankfurt', 'Geneva', 'Guangzhou', 'Hamburg',
-        'Hong Kong', 'Houston', 'Istanbul', 'Jakarta', 'Johannesburg',
-        'Kuala Lumpur', 'Lima', 'Lisbon', 'London', 'Los Angeles',
-        'Luxembourg', 'Madrid', 'Manila', 'Melbourne', 'Mexico City',
-        'Miami', 'Milan', 'Montreal', 'Moscow', 'Mumbai', 'Munich',
-        'Nairobi', 'New Delhi', 'New York', 'Oslo', 'Paris', 'Perth',
-        'Prague', 'Rome', 'San Francisco', 'Sao Paulo', 'Santiago', 'Sydney',
-        'Seoul', 'Shanghai', 'Shenzhen', 'Singapore', 'Stockholm',
-        'Taipei', 'Tel Aviv', 'Tianjin', 'Tokyo', 'Toronto', 'Vancouver',
-        'Vienna', 'Warsaw', 'Washington', 'Zurich']
-    culture_group_labels = ['Germanic_Europe', 'Latin_America', 'Confucian_Asia', 'Anglo', 'Sub_Sahara_Africa', 'Southern_Asia', 'Latin_Europe', 'Eastern_Europe', 'Nordic_Europe', 'Arab']
-
     ordered_cities_colors = []
-    for city_name in complete_city_list:
+    for city_name in CITY_LIST:
         raw_index = next((i for i, d in enumerate(cities_colors) if d['city'] == city_name), None)
         if raw_index != None:
             ordered_cities_colors.append(cities_colors[raw_index])
         else: continue
 
     ordered_cul_groups_colors = []
-    for cul_group_name in culture_group_labels:
+    for cul_group_name in CULTURE_GROUP_LABELS:
         raw_index = next((i for i, d in enumerate(cul_group_colors) if d['cul_group'] == cul_group_name), None)
         if raw_index != None:
             ordered_cul_groups_colors.append(cul_group_colors[raw_index])
         else: continue
 
-
-    
     return jsonify({
         "cities_colors": ordered_cities_colors,
         "cul_groups_colors": ordered_cul_groups_colors

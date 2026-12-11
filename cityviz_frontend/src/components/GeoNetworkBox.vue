@@ -270,7 +270,7 @@ function gen_geo_nodes_svg_elements() {
       continue
     const now_node_radius =
       ((node_max_radius - node_min_radius) * cityPicFeatsData.city_closeness_centrality[i]) /
-        max_r_val +
+      max_r_val +
       node_min_radius
     const now_city_color = hsl_color_obj2str(cities_color_after_view.value[i])
     const node_id = `geo_city_node_${i}`
@@ -319,7 +319,7 @@ function gen_geo_cities_names_elements() {
     cities_show.push(i)
     const now_node_radius =
       ((node_max_radius - node_min_radius) * cityPicFeatsData.city_closeness_centrality[i]) /
-        max_r_val +
+      max_r_val +
       node_min_radius
     if (i != 27)
       inner_content += `<text x="${cities_x.value[i]}" y="${cities_y.value[i] - now_node_radius}" font-size="0.7" fill="#fff" text-anchor="middle">${cityPicFeatsData.cities_names[i]}</text>`
@@ -486,8 +486,7 @@ onMounted(() => {
 
   const user_name = 'tfsyg9b2ce'
   const style_id = 'clzcew09b00a301qq68p16g52'
-  const access_token =
-    'pk.eyJ1IjoidGZzeWc5YjJjZSIsImEiOiJjbHZ5NXdycjAwM3czMnFwN2lmeHNwbGJhIn0._mBlTF1XETGKh8UAIdVClA'
+  const access_token = import.meta.env.VITE_MAPBOX_ACCESS_TOKEN
   const style_url =
     `https://api.mapbox.com/styles/v1/${user_name}/${style_id}/tiles/512/{z}/{x}/{y}?access_token=` +
     access_token
@@ -498,7 +497,7 @@ onMounted(() => {
     map_zoom_rate.value = map.getZoom()
   })
 
-  map.addEventListener('moveend', () => {})
+  map.addEventListener('moveend', () => { })
   if_map_loaded.value = true
 })
 
@@ -510,23 +509,11 @@ function reset_threshold(target_val: number) {
 <template>
   <div class="geo_network_box" id="geo_network_outer_box">
     <div class="geo_network_box_title">
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        width="16"
-        height="16"
-        viewBox="0 0 16 16"
-        fill="none"
-      >
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
         <defs>
-          <linearGradient
-            v-for="(grad_color_obj, grad_color_idx) in cities_grad_color"
-            :key="grad_color_idx"
-            :id="`city${grad_color_obj.city1}-city${grad_color_obj.city2}_grad_color`"
-            :x1="grad_color_obj.x1 + '%'"
-            :y1="grad_color_obj.y1 + '%'"
-            :x2="grad_color_obj.x2 + '%'"
-            :y2="grad_color_obj.y2 + '%'"
-          >
+          <linearGradient v-for="(grad_color_obj, grad_color_idx) in cities_grad_color" :key="grad_color_idx"
+            :id="`city${grad_color_obj.city1}-city${grad_color_obj.city2}_grad_color`" :x1="grad_color_obj.x1 + '%'"
+            :y1="grad_color_obj.y1 + '%'" :x2="grad_color_obj.x2 + '%'" :y2="grad_color_obj.y2 + '%'">
             <stop :stop-color="grad_color_obj.c1" offset="0%"></stop>
             <stop :stop-color="grad_color_obj.c2" offset="100%"></stop>
           </linearGradient>
@@ -534,8 +521,7 @@ function reset_threshold(target_val: number) {
 
         <path
           d="M13.0769 7.4591C13.0769 7.18679 12.9136 7.00771 12.7216 6.89048L3.91725 1.49417C3.84617 1.4231 3.70494 1.4231 3.56186 1.4231C3.06525 1.4231 2.9231 1.77848 2.9231 2.06186V12.7843C2.9231 13.1388 3.06525 13.4231 3.56186 13.4231C3.70402 13.4231 3.77509 13.4231 3.91725 13.352L12.7216 8.02587C12.9136 7.9114 13.0769 7.68894 13.0769 7.4591Z"
-          fill="#1A2134"
-        />
+          fill="#1A2134" />
       </svg>
       <span class="title_content"> Geographic Network </span>
       <div class="threshold_selection">
@@ -544,20 +530,11 @@ function reset_threshold(target_val: number) {
           <span class="selected_one">
             <span> {{ cityPicFeatsData.cities_sim_threshold }} </span>
             <button>
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="20"
-                height="20"
-                viewBox="0 0 20 20"
-                fill="none"
-              >
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
                 <g clip-path="url(#clip0_4011_3497)">
-                  <path
-                    fill-rule="evenodd"
-                    clip-rule="evenodd"
+                  <path fill-rule="evenodd" clip-rule="evenodd"
                     d="M9.41086 13.0892C9.56713 13.2454 9.77906 13.3332 10 13.3332C10.221 13.3332 10.4329 13.2454 10.5892 13.0892L15.3034 8.37501C15.4552 8.21784 15.5392 8.00733 15.5373 7.78884C15.5354 7.57034 15.4477 7.36133 15.2932 7.20682C15.1387 7.05232 14.9297 6.96468 14.7112 6.96278C14.4927 6.96088 14.2822 7.04487 14.125 7.19667L10 11.3217L5.87503 7.19667C5.71786 7.04487 5.50736 6.96088 5.28886 6.96278C5.07036 6.96468 4.86135 7.05232 4.70685 7.20682C4.55234 7.36133 4.4647 7.57034 4.4628 7.78884C4.4609 8.00733 4.5449 8.21784 4.6967 8.37501L9.41086 13.0892Z"
-                    fill="#999999"
-                  />
+                    fill="#999999" />
                 </g>
                 <defs>
                   <clipPath id="clip0_4011_3497">
@@ -580,24 +557,16 @@ function reset_threshold(target_val: number) {
     <div class="geo_network_place">
       <div id="map"></div>
     </div>
-    <div
-      class="node_hover_assist_tooltip"
-      v-show="now_hover_node >= 0"
-      :tooltip="hover_node_tooltip_pos.tooltip"
+    <div class="node_hover_assist_tooltip" v-show="now_hover_node >= 0" :tooltip="hover_node_tooltip_pos.tooltip"
       :style="{
         left: hover_node_tooltip_pos.x + 'px',
         top: hover_node_tooltip_pos.y + 'px'
-      }"
-    ></div>
-    <div
-      class="edge_hover_assist_tooltip"
-      v-show="now_hover_edge[0] >= 0 && now_hover_edge[1] >= 0"
-      :tooltip="hover_edge_tooltip_pos.tooltip"
-      :style="{
+      }"></div>
+    <div class="edge_hover_assist_tooltip" v-show="now_hover_edge[0] >= 0 && now_hover_edge[1] >= 0"
+      :tooltip="hover_edge_tooltip_pos.tooltip" :style="{
         left: hover_edge_tooltip_pos.x + 'px',
         top: hover_edge_tooltip_pos.y + 'px'
-      }"
-    ></div>
+      }"></div>
   </div>
 </template>
 
@@ -621,11 +590,12 @@ function reset_threshold(target_val: number) {
   align-items: center;
 }
 
-.geo_network_box_title > svg {
+.geo_network_box_title>svg {
   width: 16px;
   height: 16px;
 }
-.geo_network_box_title > .title_content {
+
+.geo_network_box_title>.title_content {
   color: var(--black, #1a2134);
 
   font-family: Inter;
@@ -662,15 +632,18 @@ function reset_threshold(target_val: number) {
   height: 0;
   z-index: 999;
 }
+
 .node_hover_assist_tooltip::after {
   width: 100px;
 }
+
 .node_hover_assist_tooltip::after,
 .node_hover_assist_tooltip::before,
 .edge_hover_assist_tooltip::after,
 .edge_hover_assist_tooltip::before {
   display: block;
 }
+
 /* edge信息 */
 .edge_hover_assist_tooltip::after {
   width: 150px;
@@ -683,7 +656,8 @@ function reset_threshold(target_val: number) {
   justify-content: center;
   align-items: center;
 }
-.threshold_selection > .selection_name {
+
+.threshold_selection>.selection_name {
   color: #1a2134;
   font-family: Inter;
   font-size: 16px;
@@ -692,14 +666,16 @@ function reset_threshold(target_val: number) {
   line-height: normal;
   padding-right: 10px;
 }
-.threshold_selection > .selection_box {
+
+.threshold_selection>.selection_box {
   width: 87px;
   border-radius: 4px;
   border: 1px solid var(--gray, #dfe1e5);
 
   position: relative;
 }
-.threshold_selection > .selection_box > .selected_one {
+
+.threshold_selection>.selection_box>.selected_one {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -708,7 +684,8 @@ function reset_threshold(target_val: number) {
   height: 100%;
   padding: 4px 8px;
 }
-.threshold_selection > .selection_box > .selected_one > span {
+
+.threshold_selection>.selection_box>.selected_one>span {
   color: var(--black, #1a2134);
 
   /* body_text */
@@ -718,7 +695,8 @@ function reset_threshold(target_val: number) {
   font-weight: 400;
   line-height: normal;
 }
-.threshold_selection > .selection_box > .selected_one > button {
+
+.threshold_selection>.selection_box>.selected_one>button {
   padding: 0;
   outline: 0;
   border: 0;
@@ -730,11 +708,13 @@ function reset_threshold(target_val: number) {
   flex-shrink: 0;
   cursor: pointer;
 }
-.threshold_selection > .selection_box > .selected_one > button > svg {
+
+.threshold_selection>.selection_box>.selected_one>button>svg {
   width: 100%;
   height: 100%;
 }
-.threshold_selection > .selection_box > .select_option_box {
+
+.threshold_selection>.selection_box>.select_option_box {
   position: absolute;
   width: 100%;
   top: 100%;
@@ -742,7 +722,8 @@ function reset_threshold(target_val: number) {
 
   z-index: 999;
 }
-.threshold_selection > .selection_box > .select_option_box > .select_inner_option_box {
+
+.threshold_selection>.selection_box>.select_option_box>.select_inner_option_box {
   width: 100%;
 
   border: 1px solid var(--gray, #dfe1e5);
@@ -750,7 +731,8 @@ function reset_threshold(target_val: number) {
   overflow: hidden;
   background-color: #fff;
 }
-.threshold_selection > .selection_box > .select_option_box .select_option {
+
+.threshold_selection>.selection_box>.select_option_box .select_option {
   width: calc(100% - 16px);
   padding: 4px 8px;
 
@@ -765,11 +747,13 @@ function reset_threshold(target_val: number) {
 
   cursor: pointer;
 }
-.threshold_selection > .selection_box > .select_option_box .select_option:hover {
+
+.threshold_selection>.selection_box>.select_option_box .select_option:hover {
   /* filter: brightness(0.8); */
   background-color: #dfe1e5;
 }
-.threshold_selection > .selection_box:not(:hover) .select_option_box {
+
+.threshold_selection>.selection_box:not(:hover) .select_option_box {
   display: none;
 }
 </style>
